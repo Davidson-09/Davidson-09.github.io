@@ -109,6 +109,9 @@
   .process strong { font-weight: 600; }
   .process p { color: var(--muted); }
 
+  .subhead { font-size: 1.15rem; font-weight: 700; margin-top: 1rem; }
+  .empty { color: var(--muted); font: 400 .95rem/1.5 var(--mono); padding: 1rem 1.1rem; border: 1px dashed var(--rule); border-radius: 12px; max-width: 62ch; }
+  .entry .facts { margin-top: .4rem; }
   /* Side projects */
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr)); gap: 1rem; }
   .proj { display: grid; gap: .45rem; align-content: start; padding: 1.1rem; border: 1px solid var(--rule); border-radius: 12px;
@@ -151,48 +154,123 @@
     <p class="toast" id="toast" aria-live="polite"></p>
   </header>
 
-  <section id="featured">
-    <p class="label">Featured · McGrocer</p>
+  <section id="projects">
+    <p class="label">Projects</p>
     <div class="stack">
-      <h2>AI inside a grocery storefront</h2>
-      <p class="lede">McGrocer is a grocery e-commerce platform serving shoppers in the UK, Europe and beyond, with its storefront in five languages.
-        I build across the whole platform, and I lead its AI features. This is how the product recommendations work:</p>
+      <h2>AI projects</h2>
 
-      <div class="pipe" role="img" aria-label="Recommendation flow: product page, candidate shortlist, AI model, allow-list guard, cache, shown to the shopper">
-        <div class="step"><b>Product page</b><span>shopper views an item</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="step"><b>Shortlist</b><span>real products by cluster, then category</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="step"><b>AI model</b><span>Claude, Gemini or OpenAI</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="step guard"><b>Guard</b><span>drops anything not on the shortlist</span></div>
-        <span class="arrow" aria-hidden="true">→</span>
-        <div class="step"><b>Cache</b><span>warmed nightly, so no waiting</span></div>
-      </div>
-      <div class="rails" aria-label="Controls around every AI call">
-        <span class="rail"><b>Kill switches</b> · global, per feature, per language</span>
-        <span class="rail"><b>Spend cap</b> · daily limit per feature</span>
-        <span class="rail"><b>Model choice</b> · set by admins, no redeploy</span>
+      <div class="work">
+
+        <article class="entry" id="project-hr-assistant">
+          <div><h3>StrongBridge HR assistant</h3><p class="kind">AI agent with tool calling · web chat and standalone backend</p></div>
+          <span class="go none">Private code</span>
+          <div class="body">
+            <p>An HR agent that handles leave, pay, OKRs and announcements for each user, with role-based tools. It acts only as the signed-in user and saves nothing until they approve a card.</p>
+            <div class="rails" aria-label="Controls around the assistant">
+              <span class="rail"><b>Approval cards</b> · user confirms every write</span>
+              <span class="rail"><b>Role checks</b> · on offer and again on approval</span>
+              <span class="rail"><b>Limits</b> · rate limit and monthly cost cap</span>
+                          </div>
+            <div class="tags"><span>Hono</span><span>Vercel AI SDK</span><span>Tool calling</span><span>TypeScript</span><span>Supabase</span><span>PostgreSQL</span><span>Next.js</span><span>Vitest</span></div>
+          </div>
+        </article>
+
+        <article class="entry" id="project-recommendations">
+          <div><h3>McGrocer product recommendations</h3><p class="kind">AI feature · production e-commerce</p></div>
+          <a class="go" href="https://mcgrocer.com" target="_blank" rel="noopener">mcgrocer.com ↗</a>
+          <div class="body">
+            <p>Related-product picks where the model can only choose from real products.</p>
+            <div class="pipe" role="img" aria-label="Recommendation flow: product page, candidate shortlist, AI model, allow-list guard, cache, shown to the shopper">
+              <div class="step"><b>Product page</b><span>shopper views an item</span></div>
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="step"><b>Shortlist</b><span>real products by cluster, then category</span></div>
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="step"><b>AI model</b><span>Claude, Gemini or OpenAI</span></div>
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="step guard"><b>Guard</b><span>drops anything not on the shortlist</span></div>
+              <span class="arrow" aria-hidden="true">→</span>
+              <div class="step"><b>Cache</b><span>warmed nightly, so no waiting</span></div>
+            </div>
+            <div class="tags"><span>Claude API</span><span>Gemini</span><span>OpenAI</span><span>Medusa</span><span>Redis</span><span>TypeScript</span></div>
+          </div>
+        </article>
+
+        <article class="entry" id="project-translation">
+          <div><h3>McGrocer AI translation pipeline</h3><p class="kind">AI feature · production e-commerce</p></div>
+          <span class="go none">Private code</span>
+          <div class="body">
+            <p>Product copy in French, German, Norwegian and Arabic (RTL), on a queue with retries and alerts.</p>
+            <div class="tags"><span>Job queues</span><span>Redis</span><span>Internationalisation</span><span>RTL</span><span>TypeScript</span></div>
+          </div>
+        </article>
+
+        <article class="entry" id="project-guardrails">
+          <div><h3>AI guardrails and controls</h3><p class="kind">Safety layer around every AI call · McGrocer</p></div>
+          <span class="go none">Private code</span>
+          <div class="body">
+            <p>Built after a translation job ran across 60,000 products with no off switch. Now every AI call can be stopped instantly.</p>
+            <div class="rails" aria-label="Controls around every AI call">
+              <span class="rail"><b>Kill switches</b> · global, per feature, per language</span>
+              <span class="rail"><b>Spend cap</b> · daily limit per feature</span>
+              <span class="rail"><b>Model choice</b> · set by admins, no redeploy</span>
+            </div>
+            <div class="tags"><span>Multi-provider model layer</span><span>Output guards</span><span>Token and cost tracking</span></div>
+          </div>
+        </article>
+
+        <article class="entry" id="project-chatkt">
+          <div><h3>chatkt</h3><p class="kind">Generative AI chat app · Android</p></div>
+          <a class="go" href="https://github.com/Davidson-09/chatkt" target="_blank" rel="noopener">GitHub ↗</a>
+          <div class="body">
+            <p>Generative AI chat app for Android.</p>
+            <div class="tags"><span>Kotlin</span><span>Android</span><span>Generative AI</span></div>
+          </div>
+        </article>
+
       </div>
 
-      <ul class="facts">
-        <li><strong>AI translation pipeline</strong><p>Product copy translated into French, German, Norwegian and Arabic (right-to-left) on a job queue with retries, dead-lettering and alerts.</p></li>
-        <li><strong>Guardrails after a real incident</strong><p>A translation job once ran across 60,000 products with no off switch. I built switches that stop it instantly and clear the queue.</p></li>
-        <li><strong>One-tap checkout</strong><p>Apple Pay and Google Pay through Stripe, plus a direct PayPal integration. Payment is only captured after the ERP confirms the order.</p></li>
-        <li><strong>Catalogue at scale</strong><p>An admin import that loaded a 12,378-category product taxonomy with preview, apply and safe cutover.</p></li>
-        <li><strong>Privacy-first analytics</strong><p>First-party shopper analytics behind a GDPR consent gate, with export, erasure and an admin dashboard.</p></li>
-        <li><strong>Platform health</strong><p>Fixed slow admin queries that timed out, split Redis by workload, and added locks so background jobs never double-run.</p></li>
-      </ul>
-      <div class="links">
-        <a href="https://mcgrocer.com" target="_blank" rel="noopener">mcgrocer.com ↗</a>
+      <h3 class="subhead">Other side projects</h3>
+      <div class="grid">
+        <a class="proj" href="https://github.com/Davidson-09/anti-phish-extension" target="_blank" rel="noopener"><b>anti-phish-extension ↗</b><p>A browser extension that helps prevent phishing attacks.</p></a>
+        <a class="proj" href="https://github.com/Davidson-09/viralbase" target="_blank" rel="noopener"><b>viralbase ↗</b><p>An organic marketing tool for musicians.</p></a>
       </div>
-      <p class="note">The code is private. I'm happy to walk through the architecture on a call.</p>
     </div>
   </section>
 
-  <section id="work">
-    <p class="label">Selected work</p>
+  <section id="experience">
+    <p class="label">Experience</p>
     <div class="work">
+
+      <article class="entry">
+        <div><h3>Georgetown Global Health Nigeria</h3><p class="kind">Senior Software Engineer · April 2025 – present · web &amp; mobile</p></div>
+        <span class="go none">Not public</span>
+        <div class="body">
+          <p>Public health systems for Nigerian programmes, including <strong>ANRIN</strong> (Accelerating Nutrition Results in Nigeria, World Bank–funded)
+            and <strong>NPHCDA EPM</strong> for the National Primary Health Care Development Agency.
+            I took ownership of the World Bank–funded platform, audited its architecture, and led new features for beneficiary enrollment and medical record tracking.</p>
+          <ul class="facts">
+            <li><strong>EPM mobile app in ten weeks</strong><p>Delivered the NPHCDA EPM app (Expo, React Native, TypeScript) end to end across 25 pull requests: payment requests, travel and retirements, leave, welfare claims, tasks and general services. Built with Claude Code, OpenSpec spec-driven workflows and Figma exports.</p></li>
+            <li><strong>EPM web platform</strong><p>Built major modules with Claude Code: OpenLMIS stock and facility dashboards with Redis-backed sync reliability and live updates, HR disciplinary and Opinion Box workflows, document uploads, and React Query caching.</p></li>
+            <li><strong>OpenLMIS to ERP sync service</strong><p>Middleware linking NPHCDA's OpenLMIS supply chain platform to an ERP through OAuth2 machine-to-machine authentication, REST API mapping, cron scheduling and webhooks, so health commodity data flows in real time across facility levels.</p></li>
+            <li><strong>Tested</strong><p>Wrote unit and instrumentation test suites for critical business logic and UI components on a mission-critical public health platform.</p></li>
+          </ul>
+          <div class="tags"><span>React Native</span><span>Expo</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Redis</span><span>OAuth2</span><span>Webhooks</span><span>Kotlin</span><span>Jetpack Compose</span></div>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div><h3>McGrocer</h3><p class="kind">Grocery e-commerce platform · web</p></div>
+        <a class="go" href="https://mcgrocer.com" target="_blank" rel="noopener">Visit ↗</a>
+        <div class="body">
+          <p>I build across the whole platform and lead its AI features (see Projects). Beyond AI, the work includes:</p>
+          <ul class="facts">
+            <li><strong>One-tap checkout</strong><p>Apple Pay and Google Pay through Stripe, plus a direct PayPal integration. Payment is only captured after the ERP confirms the order.</p></li>
+            <li><strong>Catalogue at scale</strong><p>An admin import that loaded a 12,378-category product taxonomy with preview, apply and safe cutover.</p></li>
+            <li><strong>Privacy-first analytics</strong><p>First-party shopper analytics behind a GDPR consent gate, with export, erasure and an admin dashboard.</p></li>
+            <li><strong>Platform health</strong><p>Fixed slow admin queries that timed out, split Redis by workload, and added locks so background jobs never double-run.</p></li>
+          </ul>
+        </div>
+      </article>
 
       <article class="entry">
         <div><h3>StrongBridge MIS</h3><p class="kind">Multi-tenant HR &amp; OKR platform · web</p></div>
@@ -226,17 +304,22 @@
         </div>
       </article>
 
-      <article class="entry">
-        <div><h3>Public health platforms</h3><p class="kind">Georgetown Global Health Nigeria · web &amp; mobile</p></div>
-        <span class="go none">Not public</span>
-        <div class="body">
-          <p>Systems for Nigerian public health programmes, including <strong>ANRIN</strong> (Accelerating Nutrition Results in Nigeria, World Bank–funded)
-            and <strong>NPHCDA EPM</strong> for the National Primary Health Care Development Agency.
-            Work covered beneficiary enrollment, medical record tracking, and a sync service that links the national OpenLMIS supply chain system to an ERP.</p>
-          <div class="tags"><span>OAuth2</span><span>REST integrations</span><span>Webhooks</span><span>Kotlin</span><span>Jetpack Compose</span><span>React Native</span></div>
-        </div>
-      </article>
+    </div>
+  </section>
 
+  <section id="writing">
+    <p class="label">Writing</p>
+    <div class="stack">
+      <h2>Writing</h2>
+      <p class="empty">Articles and notes on building AI features for production are coming soon.</p>
+    </div>
+  </section>
+
+  <section id="publications">
+    <p class="label">Publications</p>
+    <div class="stack">
+      <h2>Publications</h2>
+      <p class="empty">Nothing listed yet.</p>
     </div>
   </section>
 
@@ -251,16 +334,6 @@
         <li><div><strong>AI review loop</strong><p>A review bot checks every pull request, and I work through its findings until it comes back clean.</p></div></li>
         <li><div><strong>Try it for real</strong><p>After each deploy, I drive the actual flows on staging with browser automation and write up anything that breaks.</p></div></li>
       </ol>
-    </div>
-  </section>
-
-  <section id="projects">
-    <p class="label">Side projects</p>
-    <div class="grid">
-      <a class="proj" href="https://github.com/Davidson-09/chatkt" target="_blank" rel="noopener"><b>chatkt ↗</b><p>A generative AI chat app for Android, built in Kotlin.</p></a>
-      <a class="proj" href="https://github.com/Davidson-09/replicate-demo-app" target="_blank" rel="noopener"><b>replicate-demo-app ↗</b><p>Image generation demo using the SDXL model on Replicate.</p></a>
-      <a class="proj" href="https://github.com/Davidson-09/anti-phish-extension" target="_blank" rel="noopener"><b>anti-phish-extension ↗</b><p>A browser extension that helps prevent phishing attacks.</p></a>
-      <a class="proj" href="https://github.com/Davidson-09/viralbase" target="_blank" rel="noopener"><b>viralbase ↗</b><p>An organic marketing tool for musicians.</p></a>
     </div>
   </section>
 
