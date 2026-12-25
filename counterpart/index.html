@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Never trust the agent: Counterpart, a multi-agent orchestrator for converting web apps to mobile apps</title>
+<meta name="description" content="How Counterpart records a running web app as specs, hands small tasks to AI coding agents, and accepts a mobile screen only when it behaves the same. A technical walkthrough with diagrams.">
+<meta property="og:title" content="Never trust the agent: Counterpart, a multi-agent orchestrator for converting web apps to mobile apps">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://davidson-09.github.io/counterpart/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b2620; --soft:#53625a; --line:#d9ded7; --paper:#fbfaf6; --card:#ffffff;
+    --green:#0f7b5a; --green-d:#0a5a42;
+    --mint:#d9f2e6; --sky:#dbeaf8; --butter:#fbefc4; --lilac:#e5e0f7; --peach:#fddfd2; --rose:#f9d7dc;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:"Newsreader",Georgia,serif;font-size:20px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  a{color:var(--green-d);text-decoration-thickness:1px;text-underline-offset:3px}
+  a:hover{color:var(--green)}
+  .top{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:5}
+  .top div{max-width:1120px;margin:0 auto;padding:12px 24px;display:flex;justify-content:space-between;align-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;letter-spacing:.01em}
+  .top span{font-weight:500;color:var(--soft)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:8px}
+  header.hero{max-width:1120px;margin:0 auto;padding:72px 24px 24px}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--green-d)}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(38px,6vw,68px);line-height:1.02;letter-spacing:-.025em;margin:18px 0 22px;max-width:17em}
+  .lede{font-size:clamp(21px,2.4vw,26px);line-height:1.45;color:var(--soft);max-width:34em;margin:0 0 26px}
+  .meta{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--soft);display:flex;gap:22px;flex-wrap:wrap}
+  main{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+  .col{max-width:720px;margin-left:auto;margin-right:auto}
+  .wide{max-width:1000px;margin:44px auto}
+  h2{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(28px,3.4vw,38px);line-height:1.1;letter-spacing:-.02em;margin:76px auto 18px;max-width:720px}
+  h2 .n{display:block;font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:13px;letter-spacing:.08em;color:var(--green-d);margin-bottom:10px}
+  h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;margin:36px auto 6px;max-width:720px}
+  p{margin:0 auto 1.1em;max-width:720px}
+  ul,ol{max-width:720px;margin:0 auto 1.2em;padding-left:1.3em}
+  li{margin:.35em 0}
+  code{font-family:"IBM Plex Mono",monospace;font-size:.82em;background:#eef1ec;padding:.1em .38em;border-radius:5px}
+  pre{max-width:820px;margin:26px auto;background:#17211c;color:#e7efe9;border-radius:14px;padding:20px 24px;overflow-x:auto;font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.55}
+  pre code{background:none;padding:0;font-size:inherit;color:inherit}
+  pre .c{color:#8aa397} pre .g{color:#7fe0b0} pre .r{color:#ff9aa8} pre .y{color:#f1d98a}
+  .cap-title{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);max-width:820px;margin:24px auto -14px}
+  figure{margin:0}
+  figure.fig{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 28px 18px}
+  figure.fig svg{display:block;width:100%;height:auto}
+  figcaption{font-family:"Newsreader",serif;font-style:italic;font-size:16px;line-height:1.45;color:var(--soft);margin-top:14px;max-width:760px}
+  figcaption b{font-style:normal;font-family:"Bricolage Grotesque",sans-serif;color:var(--ink)}
+  svg text{font-family:"Bricolage Grotesque",sans-serif;fill:#1b2620}
+  svg .t{font-size:15px;font-weight:700}
+  svg .s{font-size:12.5px;font-weight:500;fill:#46544c}
+  svg .k{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;fill:#0a5a42;font-weight:500}
+  svg .m{font-family:"IBM Plex Mono",monospace;font-size:12px;fill:#1b2620}
+  svg .n{stroke:#1b2620;stroke-width:1.4}
+  svg .d{stroke-dasharray:6 5}
+  svg .a{stroke:#1b2620;stroke-width:1.6;fill:none}
+  svg .ag{stroke:#0f7b5a;stroke-width:2;fill:none}
+  svg .ar{stroke:#c0354a;stroke-width:2;fill:none}
+  .callout{max-width:820px;margin:34px auto;background:var(--mint);border-radius:18px;padding:22px 28px;font-size:19px}
+  .callout b{font-family:"Bricolage Grotesque",sans-serif}
+  .callout.warn{background:var(--butter)}
+  table{border-collapse:collapse;width:100%;max-width:880px;margin:28px auto;font-size:17px;display:table}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:"Bricolage Grotesque",sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);border-bottom:2px solid var(--ink)}
+  td:first-child{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;white-space:nowrap}
+  .tablewrap{max-width:880px;margin:0 auto;overflow-x:auto}
+  sup a{text-decoration:none;font-family:"IBM Plex Mono",monospace;font-size:.7em;padding:0 1px}
+  .refs{max-width:720px;margin:0 auto;padding-left:0;list-style:none;font-size:18px}
+  .refs li{margin:.9em 0;padding-left:2.4em;position:relative}
+  .refs li b{position:absolute;left:0;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--green-d);top:.15em}
+  footer{border-top:1px solid var(--line);padding:30px 24px 60px;text-align:center;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--soft)}
+  .pull{max-width:820px;margin:44px auto;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.015em;border-left:6px solid var(--green);padding-left:24px}
+  @media (max-width:700px){ body{font-size:18px} figure.fig{padding:16px 12px 12px;border-radius:14px} .top span{display:none} }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1b2620"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f7b5a"/></marker>
+    <marker id="arrr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c0354a"/></marker>
+  </defs>
+</svg>
+
+<div class="top"><div><span style="color:var(--ink);font-weight:700"><i class="dot"></i>Counterpart</span><span>Engineering notes</span></div></div>
+
+<header class="hero">
+  <div class="kicker">Engineering · Agents · Mobile</div>
+  <h1>Never trust the agent: building a multi-agent orchestrator that converts web apps to mobile apps</h1>
+  <p class="lede" style="margin-left:0">Counterpart treats the running web app as the specification and accepts a mobile screen only when it behaves the same way. Here is how the recording, the headless rig, the orchestration and the gates fit together, and what we borrowed from Shopify's native rebuild.</p>
+  <div class="meta"><span>December 25, 2026</span><span>~15 min read</span><span><a href="https://github.com/Davidson-09/counterpart">github.com/Davidson-09/counterpart</a></span></div>
+</header>
+
+<main>
+
+<figure class="fig wide">
+<svg viewBox="0 0 960 330" role="img" aria-label="Counterpart pipeline: a running web app is recorded twice into specs, the orchestrator splits the work into tasks for agents, a headless rig and gates judge every screen, and only green slices are merged into the mobile app checkout.">
+  <text class="k" x="16" y="78">1 · OBSERVE</text><text class="k" x="364" y="78">2 · DECIDE</text><text class="k" x="538" y="78">3 · BUILD AND JUDGE</text><text class="k" x="852" y="78">4 · SHIP</text>
+  <rect class="n" x="16" y="96" width="136" height="88" rx="14" fill="#dbeaf8"/><text class="t" x="84" y="134" text-anchor="middle">Running</text><text class="t" x="84" y="152" text-anchor="middle">web app</text><text class="s" x="84" y="172" text-anchor="middle">Next.js + Postgres</text>
+  <rect class="n" x="190" y="96" width="136" height="88" rx="14" fill="#d9f2e6"/><text class="t" x="258" y="136" text-anchor="middle">Record twice</text><text class="s" x="258" y="158" text-anchor="middle">keep what agrees</text>
+  <rect class="n" x="364" y="96" width="136" height="88" rx="14" fill="#fbefc4"/><text class="t" x="432" y="136" text-anchor="middle">Specs</text><text class="s" x="432" y="158" text-anchor="middle">reviewed, approved</text>
+  <rect class="n" x="538" y="96" width="136" height="88" rx="14" fill="#e5e0f7"/><text class="t" x="606" y="136" text-anchor="middle">Orchestrator</text><text class="s" x="606" y="158" text-anchor="middle">waves of tasks</text>
+  <rect class="n" x="712" y="96" width="108" height="88" rx="14" fill="#fddfd2"/><text class="t" x="766" y="136" text-anchor="middle">Agents</text><text class="s" x="766" y="158" text-anchor="middle">own workspace</text>
+  <rect class="n" x="852" y="96" width="92" height="88" rx="14" fill="#d9f2e6"/><text class="t" x="898" y="136" text-anchor="middle">Mobile app</text><text class="s" x="898" y="158" text-anchor="middle">main checkout</text>
+  <path class="a" d="M152 140 H188" marker-end="url(#arr)"/><path class="a" d="M326 140 H362" marker-end="url(#arr)"/><path class="a" d="M500 140 H536" marker-end="url(#arr)"/><path class="a" d="M674 140 H710" marker-end="url(#arr)"/>
+  <rect class="n" x="520" y="240" width="300" height="56" rx="14" fill="#f9d7dc"/><text class="t" x="670" y="264" text-anchor="middle">Headless rig + gates</text><text class="s" x="670" y="282" text-anchor="middle">every screen judged against every spec</text>
+  <path class="a" d="M740 184 V238" marker-end="url(#arr)"/><text class="s" x="732" y="216" text-anchor="end">screens</text>
+  <path class="ar" d="M796 240 V186" marker-end="url(#arrr)"/><text class="s" x="804" y="216" fill="#c0354a" style="fill:#c0354a">first difference</text>
+  <path class="ag" d="M820 270 H898 V186" marker-end="url(#arrg)"/><text class="s" x="842" y="288" style="fill:#0a5a42">green only</text>
+</svg>
+<figcaption><b>Figure 1.</b> The whole system in one picture. The web app is the reference, agents write the screens, and a rig that never needs a phone decides whether they are right. A red result goes back to the agent as the first difference, in words.</figcaption>
+</figure>
+
+<div class="col">
+
+<p>Asking a language model to turn a web app into a mobile app in one go produces a lot of code and very little confidence. It compiles. It looks plausible on the screenshot you check. Then someone taps the second button on the second screen and a request goes out with the wrong body, or never goes out at all.</p>
+
+<p>Shopify's engineers put the same problem in sharper terms when they rebuilt their app: speed on its own gets you "a lot of code, not a good app," and the system around the agent has to tell it when the output is wrong.<sup><a href="#r1">[1]</a></sup> Counterpart is our attempt to build that system for the case most teams actually have: <em>a web app that works, and a request for the same thing on a phone</em>.</p>
+
+<p>It is an orchestrator. It does not write the screens itself, and it is not tied to one mobile framework: the output is the user's choice, whether that is React Native, Kotlin, Swift or something else. It records what your web app does, turns that into specs a person can review, hands small tasks to AI coding agents (Claude Code today, other tools through the same adapter), and refuses to accept any screen that does not reproduce the recorded behavior. This post walks through each part and is deliberately honest about what is proven and what is not.</p>
+
+<h2><span class="n">01 · THE IDEA</span>The running app is the spec</h2>
+
+<p>The first thing we tried, like most people, was a written spec: describe each screen, give the description to an agent, review the result. Shopify tried the same thing for their native migration and wrote down why it failed: the specs went stale almost immediately, and nobody wanted to maintain a parallel description of behavior that already existed in the product.<sup><a href="#r1">[1]</a></sup> Their conclusion was that for work that converges on an existing product, "a live reference beats a written spec, hands down."</p>
+
+<p>We took that literally. Counterpart never asks anyone to write a spec. It starts the real web app on a throw-away database, drives it like a user, and records what happens. A <em>spec</em> is one recorded user journey: the actions taken, what each screen showed, which requests the page made, and what it wrote to the database.</p>
+
+<p>There is one difference worth stating up front. Shopify's reference was their React Native app, so their tooling could read that code. Ours is a web app of any shape, so the reference is observed from outside, as a black box. That costs us the ability to read intent from source, and buys us a reference that cannot be out of date, because it is the thing users actually run.</p>
+
+<h2><span class="n">02 · RECORDING</span>Run it twice, keep what agrees</h2>
+
+<p>A recording is only useful if it is repeatable. Web pages are full of things that change between two identical visits: ids, timestamps, shuffled lists, a greeting that depends on the time of day. If a spec captured those, every mobile screen would fail it for reasons that have nothing to do with the screen.</p>
+
+<p>So every journey is recorded <strong>twice</strong>, from a clean state each time. Only journeys whose two traces are identical become proposed specs. A journey that disagrees with itself is dropped, with the reason logged, rather than quietly "fixed."</p>
+
+<figure class="fig wide">
+<svg viewBox="0 0 800 290" role="img" aria-label="The same journey is run twice against the web app with a pinned clock, seeded data and stand-in services. If the two traces are identical the journey becomes a spec; if they differ it is dropped.">
+  <rect x="8" y="14" width="236" height="236" rx="16" fill="none" stroke="#1b2620" stroke-width="1.2" class="d"/>
+  <rect class="n" x="26" y="34" width="200" height="70" rx="12" fill="#dbeaf8"/><text class="t" x="126" y="64" text-anchor="middle">Run A</text><text class="s" x="126" y="85" text-anchor="middle">fresh database, same journey</text>
+  <rect class="n" x="26" y="130" width="200" height="70" rx="12" fill="#dbeaf8"/><text class="t" x="126" y="160" text-anchor="middle">Run B</text><text class="s" x="126" y="181" text-anchor="middle">fresh database, same journey</text>
+  <text class="k" x="16" y="274">PINNED: CLOCK · DATA · SERVICES</text>
+  <rect class="n" x="330" y="86" width="164" height="94" rx="14" fill="#e5e0f7"/><text class="t" x="412" y="124" text-anchor="middle">Same trace?</text><text class="s" x="412" y="146" text-anchor="middle">every step, request,</text><text class="s" x="412" y="162" text-anchor="middle">and tree node</text>
+  <path class="a" d="M226 69 L328 112" marker-end="url(#arr)"/><path class="a" d="M226 165 L328 154" marker-end="url(#arr)"/>
+  <rect class="n" x="590" y="30" width="190" height="84" rx="14" fill="#d9f2e6"/><text class="t" x="685" y="64" text-anchor="middle">Proposed spec</text><text class="s" x="685" y="86" text-anchor="middle">reviewed, then approved</text>
+  <rect class="n" x="590" y="152" width="190" height="84" rx="14" fill="#fddfd2"/><text class="t" x="685" y="186" text-anchor="middle">Dropped</text><text class="s" x="685" y="208" text-anchor="middle">random ids, live times,</text><text class="s" x="685" y="224" text-anchor="middle">unstable ordering</text>
+  <path class="ag" d="M494 112 L588 76" marker-end="url(#arrg)"/><text class="s" x="528" y="84" style="fill:#0a5a42">agree</text>
+  <path class="ar" d="M494 154 L588 190" marker-end="url(#arrr)"/><text class="s" x="528" y="190" style="fill:#c0354a">differ</text>
+</svg>
+<figcaption><b>Figure 2.</b> The determinism filter. Agreement across two clean runs is the cheapest way we found to tell behavior (keep it) from noise (drop it).</figcaption>
+</figure>
+
+<h3>Pinning the world</h3>
+
+<p>Recording twice only works if the app is given a stable world to run in. Each app gets a small <strong>manifest</strong> that says how to start it, what its environment is, how to sign in, and which people exist:</p>
+
+<ul>
+  <li><strong>A throw-away Postgres database</strong>, built from the app's own migrations and seeded with made-up rows. Never a real one. Recording an app that runs on Supabase, MongoDB or MySQL is not supported yet, and the tool says so and stops instead of guessing.</li>
+  <li><strong>A fixed clock</strong> (<code>fixedNow</code>), so "3 minutes ago" is the same text both times.</li>
+  <li><strong>People</strong>: a handful of made-up accounts, so the recorder can explore the app as an admin, a member, a visitor.</li>
+  <li><strong>Stand-ins for outside services.</strong> A payments page that calls Stripe cannot reach the internet during a recording, and should not. The manifest lists each outside host with fixed answers for each method and path.</li>
+</ul>
+
+<p>A manifest is checked for real before anything is recorded: <code>counterpart check-manifest</code> starts the app, signs in as each person, opens every page, and lists what is wrong, such as a page that errors or an outbound call with no stand-in, including its method and path. Agents write the manifest from what the tool prints about the source, then run the check in a loop until it passes.</p>
+
+<div class="callout warn"><b>A caveat we state in the output.</b> If a page's content came from a stand-in instead of a real service, the review shows <em>"made-up data from &lt;service&gt;"</em>. A spec built on invented data can be perfectly repeatable and still be wrong, so that is a flag for a human, not something a check can settle.</div>
+
+<h3>What a recording contains</h3>
+
+<p>Every recorded step has the same shape on both sides of the comparison. This is the actual schema, trimmed:</p>
+
+<pre><code><span class="c">// src/trace.ts — what was observed after one user action</span>
+export const stepSchema = z.object({
+  action:     z.string(),                 <span class="c">// target-neutral: "tap Pricing", not a selector</span>
+  navigation: z.string(),                 <span class="c">// route after the action, or "stay"</span>
+  requests:   z.array(requestSchema),     <span class="c">// stable op names, not URLs; unordered</span>
+  semantic:   z.array(semNodeSchema),     <span class="c">// accessibility tree: role, name, value, children</span>
+  copied:     z.array(z.string()).optional(), <span class="c">// text put on the clipboard, in order</span>
+});</code></pre>
+
+<p>Two choices here matter more than they look. The comparison is made on the <strong>accessibility tree</strong> (role, name, value, children), not on pixels or DOM, because both a browser and a phone screen can produce that vocabulary and nothing else is shared between them. And requests are identified by <strong>operation name</strong>, not URL, so a phone that talks to a different base address still counts as making the same call.</p>
+
+<p>Drawing details, such as where an outside link goes or an inline SVG, live in a separate <code>presentation</code> field that a person's approval does not cover. That keeps "what the screen does" apart from "how it is drawn," and means a spec's approval is about behavior only.</p>
+
+<h2><span class="n">03 · REVIEW</span>Approve by default, ask only when it matters</h2>
+
+<p>Our first version required a named person to approve every spec. In practice that was friction without protection: people clicked through. We changed the default. After recording, every spec is approved automatically, under the name <code>automatic (approve by default)</code>, so nothing waits on a human.</p>
+
+<p>What a person still decides, and what the automatic step refuses to touch:</p>
+<ul>
+  <li>a recording of an <strong>error page</strong> is held back, because a crash is not a behavior to copy;</li>
+  <li>a spec a person already marked <em>skip</em> or <em>change</em> stays that way;</li>
+  <li>an unreadable spec is held back;</li>
+  <li>a person's own approval is never overwritten, and a spec recorded differently since it was approved is re-approved, not silently kept.</li>
+</ul>
+
+<p>For the cases where someone does want to look, the agent writes a single decision page. Each spec reads as the steps a person would take and what the screen shows, with <strong>Build</strong>, <strong>Skip</strong> and <strong>Change</strong> and a place for a comment the agent will act on. This is the part of the system where a human's attention is the scarce resource, so it is where we spent the least interface.</p>
+
+<h2><span class="n">04 · THE RIG</span>Judging a screen without a phone</h2>
+
+<p>The expensive loop in mobile development is the physical one: build the app, boot an emulator, tap through to the screen, take a screenshot, look at it. Shopify describes that loop as taking several minutes per iteration, with agents "bad at every step that depends on visual navigation and context that lives outside the code."<sup><a href="#r1">[1]</a></sup> Their answer, which they call Reflex, was to make the app's logic run headlessly, expose each screen through one small contract, and drive that contract from a command line, so an agent can run deterministic checks in milliseconds.<sup><a href="#r1">[1]</a><a href="#r3">[3]</a></sup></p>
+
+<p>We borrowed the shape of that idea and applied it to the thing agents write for us. In Counterpart a mobile screen is not tied to any framework's component model. It is <strong>state plus a pure <code>view()</code></strong> that returns the same vocabulary the web recorder produced, and everything it needs from the outside world comes through one object:</p>
+
+<pre><code><span class="c">// templates/rn-rig/src/protocol.ts (trimmed)</span>
+export interface Screen {
+  view(): UiNode[];            <span class="c">// role, name, value, children, onTap, onFill</span>
+  load?(): Promise&lt;void&gt;;
+}
+
+export interface ScreenContext {
+  api: Api;                    <span class="c">// generated, typed client for the server's contract</span>
+  params: Record&lt;string, string&gt;;
+  navigate(route: string): void;
+  now(): Date;                 <span class="c">// the only way to read the time</span>
+  location(): Promise&lt;Coordinates | null&gt;;
+  copy(text: string): Promise&lt;void&gt;;   <span class="c">// the only way to use the clipboard</span>
+  intl: Intl_;                 <span class="c">// the only way to format a date</span>
+  track&lt;T&gt;(p: Promise&lt;T&gt;): Promise&lt;T&gt;; <span class="c">// lets a test wait for the screen to settle</span>
+}</code></pre>
+
+<figure class="fig wide">
+<svg viewBox="0 0 960 350" role="img" aria-label="A screen is state plus a pure view function. It reaches the outside world only through ScreenContext. The mobile app draws it on a phone and the headless rig drives the same screen in tests. A lint rule bans clocks, network calls, UI libraries and device APIs inside screens.">
+  <rect class="n d" x="40" y="14" width="380" height="64" rx="14" fill="#dbeaf8"/><text class="t" x="230" y="42" text-anchor="middle">Your mobile app (any framework)</text><text class="s" x="230" y="62" text-anchor="middle">draws view(), forwards taps</text>
+  <rect class="n" x="40" y="124" width="380" height="64" rx="14" fill="#fbefc4"/><text class="t" x="230" y="152" text-anchor="middle">Screen = state + pure view()</text><text class="s" x="230" y="172" text-anchor="middle">the file an agent writes</text>
+  <rect class="n" x="40" y="234" width="380" height="96" rx="14" fill="#d9f2e6"/><text class="t" x="230" y="258" text-anchor="middle">ScreenContext</text>
+  <g class="m" text-anchor="middle">
+    <rect x="52" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="79" y="298">api</text>
+    <rect x="112" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="139" y="298" style="font-size:10px">navigate</text>
+    <rect x="172" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="199" y="298">now</text>
+    <rect x="232" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="259" y="298" style="font-size:10px">location</text>
+    <rect x="292" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="319" y="298">copy</text>
+    <rect x="352" y="274" width="54" height="40" rx="8" fill="#fff" stroke="#1b2620" stroke-width="1"/><text x="379" y="298">intl</text>
+  </g>
+  <path class="a" d="M230 78 V122" marker-end="url(#arr)"/><text class="s" x="240" y="106">view() out · taps in</text>
+  <path class="a" d="M230 188 V232" marker-end="url(#arr)"/><text class="s" x="240" y="216">reaches the world only through ctx</text>
+  <rect class="n" x="560" y="124" width="360" height="64" rx="14" fill="#fddfd2"/><text class="t" x="740" y="152" text-anchor="middle">Headless rig (Node · JVM · Swift)</text><text class="s" x="740" y="172" text-anchor="middle">same screen, no device, milliseconds</text>
+  <path class="a" d="M558 156 H422" marker-end="url(#arr)"/>
+  <rect class="n" x="560" y="14" width="360" height="64" rx="14" fill="#fbefc4"/><text class="t" x="740" y="42" text-anchor="middle">One shared vocabulary</text><text class="s" x="740" y="62" text-anchor="middle">role · name · value · children</text>
+  <rect class="n" x="560" y="234" width="360" height="96" rx="14" fill="#f9d7dc"/><text class="t" x="740" y="258" text-anchor="middle">Banned inside screens</text><text class="m" x="740" y="280" text-anchor="middle">new Date() · fetch() · https://</text><text class="m" x="740" y="298" text-anchor="middle">react-native · expo-* imports</text><text class="m" x="740" y="316" text-anchor="middle">navigator.clipboard · toLocaleString</text>
+  <path class="ar" d="M558 282 H422" marker-end="url(#arrr)"/><text class="s" x="440" y="272" style="fill:#c0354a">use ctx instead</text>
+</svg>
+<figcaption><b>Figure 3.</b> The screen protocol. The mobile app and the test rig are two consumers of the same screen. Because a screen cannot touch the clock, the network, a UI library or a device API, it behaves identically in both.</figcaption>
+</figure>
+
+<p>This is enforced, not requested. A rule check scans every screen and fails the task on four rules: <code>no-clock</code>, <code>no-network</code>, <code>no-ui-imports</code> and <code>no-device-api</code>. The agent's instructions say the same things, but the check is what makes it true. Shopify's account of their own rollout matches this: architecture for agents has to live in lint rules, state shapes and CI failures, not only in a document, because for agents it cannot live in people's heads.<sup><a href="#r1">[1]</a></sup></p>
+
+<h3>One test, three languages</h3>
+
+<p>Shopify's principle of "share the test, not the code" is what let them keep iOS and Android in sync with separate native implementations.<sup><a href="#r3">[3]</a></sup> We lean on the same idea from the other direction. The spec is the shared test. The rig has a TypeScript implementation, a Kotlin one and a Swift one, each a small standalone program that speaks one JSON object per line over stdin and stdout, so that a single driver can run the same spec against any of them. On the specimen screen all three produce identical traces, step for step.</p>
+
+<p>Which framework draws a screen is the user's decision, not the orchestrator's. The protocol, the specs and the checks are the same for every target, and a target only has to supply a rig that can run its screens without a device. TypeScript, Kotlin and Swift each have one, along with a typed client generated from the server's OpenAPI contract and the rules check. How much each has beyond that differs: Kotlin also has date formatting and a mutation score, and Swift does not yet.</p>
+
+<h2><span class="n">05 · COMPARING</span>Three tiers of "the same"</h2>
+
+<p>A spec is judged by running it twice, once on the web side and once on the phone side, and comparing the two traces. The differ reports every disagreement in three tiers, because they mean different things to the person reading them.</p>
+
+<figure class="fig wide">
+<svg viewBox="0 0 960 400" role="img" aria-label="One spec is executed by Playwright against the real web app and by the rig against the mobile screens. Each produces a trace of the same shape. The differ compares them in three tiers: data present, semantic tree, and behavior.">
+  <rect class="n" x="350" y="12" width="260" height="56" rx="14" fill="#fbefc4"/><text class="t" x="480" y="38" text-anchor="middle">One spec</text><text class="s" x="480" y="56" text-anchor="middle">a journey and its expected result</text>
+  <text class="k" x="40" y="108">WEB SIDE</text><text class="k" x="670" y="108">PHONE SIDE</text>
+  <rect class="n" x="40" y="118" width="250" height="56" rx="12" fill="#dbeaf8"/><text class="t" x="165" y="143" text-anchor="middle">Playwright drives the real app</text><text class="s" x="165" y="162" text-anchor="middle">fake clipboard, fixed clock</text>
+  <rect class="n" x="670" y="118" width="250" height="56" rx="12" fill="#d9f2e6"/><text class="t" x="795" y="143" text-anchor="middle">Rig drives the screens</text><text class="s" x="795" y="162" text-anchor="middle">taps and fills through handlers</text>
+  <path class="a" d="M350 40 H165 V116" marker-end="url(#arr)"/><path class="a" d="M610 40 H795 V116" marker-end="url(#arr)"/>
+  <rect class="n" x="40" y="218" width="250" height="56" rx="12" fill="#fff"/><text class="t" x="165" y="243" text-anchor="middle">Trace (web)</text><text class="s" x="165" y="262" text-anchor="middle">tree · requests · navigation</text>
+  <rect class="n" x="670" y="218" width="250" height="56" rx="12" fill="#fff"/><text class="t" x="795" y="243" text-anchor="middle">Trace (phone)</text><text class="s" x="795" y="262" text-anchor="middle">same shape, same vocabulary</text>
+  <path class="a" d="M165 174 V216" marker-end="url(#arr)"/><path class="a" d="M795 174 V216" marker-end="url(#arr)"/>
+  <rect class="n" x="270" y="316" width="420" height="72" rx="14" fill="#e5e0f7"/><text class="t" x="480" y="340" text-anchor="middle">Differ</text>
+  <text class="m" x="290" y="362">T0 data shown</text><text class="m" x="430" y="362">T1 tree</text><text class="m" x="520" y="362">T2 behavior</text>
+  <path class="a" d="M165 274 V352 H268" marker-end="url(#arr)"/><path class="a" d="M795 274 V352 H692" marker-end="url(#arr)"/>
+</svg>
+<figcaption><b>Figure 4.</b> One spec, two executions, one comparison. Neither side is told what the other did; they meet only in the differ.</figcaption>
+</figure>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Tier</th><th>Asks</th><th>Example differences</th></tr></thead>
+  <tbody>
+    <tr><td>T0 · data</td><td>Is every value the web page shows actually present in what the phone fetched?</td><td><code>data-missing</code>: a price the page shows is absent from the payload the phone received</td></tr>
+    <tr><td>T1 · tree</td><td>Does the phone screen contain the same meaningful nodes in the same arrangement?</td><td><code>node-missing</code>, <code>node-extra</code>, <code>order</code>, <code>containment</code></td></tr>
+    <tr><td>T2 · behavior</td><td>When a person acts, does the same thing happen?</td><td><code>request-missing</code>, <code>request-extra</code>, <code>request-body</code>, <code>navigation</code>, <code>step-count</code>, and for phone actions <code>copy-text</code></td></tr>
+  </tbody>
+</table></div>
+
+<p>Tier 0 exists because of a failure that screenshots hide: a phone screen can show the right numbers because an agent typed them into the screen, not because the server returned them. Counterpart checks that the values on the web page are reachable from the data the phone really fetched, so hard-coded text does not pass.</p>
+
+<p>The output is written for the agent that has to act on it, not for a dashboard. A red result names the step and the first difference in plain words:</p>
+
+<pre><code><span class="c"># illustrative, in the format the differ produces</span>
+<span class="r">RED</span>  pricing.open.1
+  step 2  Mobile never sent POST /checkout.
+  step 2  Navigation differs: web /dashboard, mobile stay.
+<span class="g">GREEN</span> pricing.open.2</code></pre>
+
+<h2><span class="n">06 · ORCHESTRATION</span>Small waves, one agent per task</h2>
+
+<p>An app is divided into <strong>slices</strong> (home, pricing, dashboard, and so on). Each slice is built in <strong>waves</strong>, and each wave is a list of small tasks with an explicit set of files it is allowed to touch. The same advice runs through Shopify's posts: agents do not need a perfect first attempt, they need a reference, a small next step and a fast way to check whether they got closer.<sup><a href="#r1">[1]</a><a href="#r5">[5]</a></sup></p>
+
+<ul>
+  <li><strong>Wave 1, the contract.</strong> One task: write what the phone asks the server for and how the server answers, derived from the app's own code. It is judged by whether the app starts with that contract, whether every person can sign in through the phone route, and whether typecheck and lint are clean. No spec can pass yet, because no screen exists.</li>
+  <li><strong>Wave 2, the screens.</strong> One task per screen. A screen is accepted only when every approved spec that involves it is green against the real app.</li>
+</ul>
+
+<p>Each build gets its own <strong>git workspace</strong>, with only the approved specs placed where the checks look. The agent is a separate process (<code>--harness claude-code</code>, or a saved agent, or any command template), and it never sees the user's web app or the main checkout.</p>
+
+<figure class="fig wide">
+<svg viewBox="0 0 960 410" role="img" aria-label="A slice builds in two waves: a contract wave judged by the app starting, sign-in and typecheck, then a screens wave judged by green specs and a files-touched check. Inside one task, the agent edits its own workspace, checks run, green is committed and red retries up to two times. A dropped connection waits and retries without using a try.">
+  <rect class="n" x="20" y="22" width="170" height="70" rx="14" fill="#e5e0f7"/><text class="t" x="105" y="52" text-anchor="middle">Wave 1 · contract</text><text class="s" x="105" y="72" text-anchor="middle">what the phone asks</text>
+  <rect class="n d" x="222" y="22" width="206" height="70" rx="14" fill="#fff"/><text class="s" x="325" y="50" text-anchor="middle">app starts · sign-in works</text><text class="s" x="325" y="70" text-anchor="middle">typecheck · lint clean</text>
+  <rect class="n" x="460" y="22" width="170" height="70" rx="14" fill="#e5e0f7"/><text class="t" x="545" y="52" text-anchor="middle">Wave 2 · screens</text><text class="s" x="545" y="72" text-anchor="middle">one task per screen</text>
+  <rect class="n d" x="662" y="22" width="206" height="70" rx="14" fill="#fff"/><text class="s" x="765" y="50" text-anchor="middle">approved specs green</text><text class="s" x="765" y="70" text-anchor="middle">only its own files changed</text>
+  <rect class="n" x="890" y="22" width="56" height="70" rx="14" fill="#d9f2e6"/><text class="t" x="918" y="62" text-anchor="middle">merge</text>
+  <path class="a" d="M190 57 H220" marker-end="url(#arr)"/><path class="a" d="M428 57 H458" marker-end="url(#arr)"/><path class="a" d="M630 57 H660" marker-end="url(#arr)"/><path class="ag" d="M868 57 H888" marker-end="url(#arrg)"/>
+
+  <rect class="n d" x="20" y="134" width="920" height="262" rx="20" fill="none"/><text class="k" x="40" y="162">INSIDE ONE TASK</text>
+  <rect class="n" x="50" y="196" width="130" height="64" rx="12" fill="#fbefc4"/><text class="t" x="115" y="224" text-anchor="middle">Task brief</text><text class="s" x="115" y="243" text-anchor="middle">files it may touch</text>
+  <rect class="n" x="230" y="196" width="150" height="64" rx="12" fill="#fddfd2"/><text class="t" x="305" y="224" text-anchor="middle">Agent</text><text class="s" x="305" y="243" text-anchor="middle">own git workspace</text>
+  <rect class="n" x="430" y="196" width="170" height="64" rx="12" fill="#e5e0f7"/><text class="t" x="515" y="224" text-anchor="middle">Checks</text><text class="s" x="515" y="243" text-anchor="middle">stray edits · rules · specs</text>
+  <rect class="n" x="660" y="168" width="150" height="46" rx="12" fill="#d9f2e6"/><text class="t" x="735" y="196" text-anchor="middle">green · commit</text>
+  <rect class="n" x="660" y="250" width="150" height="46" rx="12" fill="#f9d7dc"/><text class="t" x="735" y="278" text-anchor="middle">red · try again</text>
+  <path class="a" d="M180 228 H228" marker-end="url(#arr)"/><path class="a" d="M380 228 H428" marker-end="url(#arr)"/>
+  <path class="ag" d="M600 214 L658 192" marker-end="url(#arrg)"/><path class="ar" d="M600 242 L658 270" marker-end="url(#arrr)"/>
+  <path class="ar" d="M735 296 V318 H275 V262" marker-end="url(#arrr)"/><text class="s" x="560" y="336" style="fill:#c0354a">first difference goes back to the agent · at most 2 tries</text>
+  <rect class="n d" x="302" y="350" width="400" height="36" rx="10" fill="#dbeaf8"/><text class="s" x="502" y="373" text-anchor="middle">connection dropped or service busy: wait, same task</text>
+  <path class="a d" d="M330 262 L380 348" marker-end="url(#arr)"/>
+  <text class="s" x="822" y="196">next task</text><text class="s" x="822" y="278">2 reds: stop</text>
+</svg>
+<figcaption><b>Figure 5.</b> A slice is two waves, and a wave is a list of small tasks. Every task has the same loop: attempt, check, then either commit or go back with the first difference. A dropped connection is not the agent's fault and does not use up a try.</figcaption>
+</figure>
+
+<h3>Network drops are not failures</h3>
+
+<p>The first real runs taught us something unflattering: a flaky connection to the AI service was burning the two tries a task gets, and the build then reported <em>FAILED</em> on work that was never judged. A dropped connection says nothing about the code. So the worker now tells "the connection dropped" or "the service is busy, rate-limited or overloaded" apart from "the agent's work was wrong". For the first kind it gives the task back, waits 15 seconds and then longer, up to five minutes, and tries again without spending a try. After twenty pauses in a row it stops and says the network looks down.</p>
+
+<p>Running a build again after any stop <strong>resumes</strong>. Waves and tasks already committed green in the workspace are skipped, as long as the approved specs are unchanged since the earlier run (a fingerprint of the specs decides this). A rerun costs only the work that is left.</p>
+
+<h2><span class="n">07 · GATES</span>Green must mean something</h2>
+
+<p>Shopify's Rust renderer rewrite makes a point that is easy to skip past: specs can also be green on a change that is wrong. Their agents often re-implemented small routines that already existed in shared utilities, and the specs "could also be green on a change that was wrong."<sup><a href="#r4">[4]</a></sup> A parity check says the behavior matches. It does not say the code is acceptable.</p>
+
+<p>So a task is accepted only if several independent checks agree, and the agent's own report counts for nothing:</p>
+
+<div class="tablewrap"><table>
+  <thead><tr><th>Check</th><th>What it catches</th></tr></thead>
+  <tbody>
+    <tr><td>Files touched</td><td>An agent that edited something outside its task, including a spec. A weakened spec shows up as a modified file.</td></tr>
+    <tr><td>Typecheck</td><td>Code that does not compile or lies about types.</td></tr>
+    <tr><td>Rules lint</td><td>Clocks, network calls, UI-library imports and device APIs inside a screen.</td></tr>
+    <tr><td>Approved specs</td><td>Behavior that differs from the web app, at tiers T0, T1 and T2.</td></tr>
+    <tr><td>Ratchet</td><td>A spec on the known-failure list must stay red until fixed, and the moment it goes green it has to come off the list. A red spec that is not on the list is a regression.</td></tr>
+    <tr><td>Mutation score (on demand)</td><td>Specs that cannot notice a broken screen. Small deliberate changes are made to a screen's code, and a spec that stays green on a mutant is too weak.</td></tr>
+  </tbody>
+</table></div>
+
+<p>The ratchet is lifted directly from Shopify's Rust work, where each known failure is treated like a pytest <code>xfail</code> and a marked spec that starts to pass fails the run, so progress is locked in.<sup><a href="#r4">[4]</a></sup> It costs a few lines of code and removes a whole class of quiet regressions.</p>
+
+<div class="pull">Anything the agent can edit, the agent can weaken. So the specs live outside its reach, and a check notices if they move.</div>
+
+<h2><span class="n">08 · MERGING</span>Conflicts are announced, never resolved quietly</h2>
+
+<p>When a slice finishes green it is merged into a <strong>main checkout</strong> the user chose, with git, as one commit per slice, next to anything already there. After each merge Counterpart also assembles a runnable app for the chosen target. Today the assembler that exists is the Expo one, so that is the example here: a project with the sign-in flow, the router, the generated API client, the web app's colors and every green slice's screens, merged as one more commit. The user's folder only ever receives work that passed.</p>
+
+<figure class="fig wide">
+<svg viewBox="0 0 960 310" role="img" aria-label="Each slice is built in its own workspace and merged into the main checkout as its own commit, followed by an assembly commit. A clash with the user's own edits stops with a merge conflict banner, exit code 4, and leaves the main checkout untouched with the work kept on a branch.">
+  <rect class="n" x="20" y="36" width="210" height="58" rx="12" fill="#dbeaf8"/><text class="t" x="125" y="62" text-anchor="middle">home workspace</text><text class="s" x="125" y="80" text-anchor="middle">green</text>
+  <rect class="n" x="20" y="126" width="210" height="58" rx="12" fill="#dbeaf8"/><text class="t" x="125" y="152" text-anchor="middle">pricing workspace</text><text class="s" x="125" y="170" text-anchor="middle">green</text>
+  <rect class="n" x="20" y="216" width="210" height="58" rx="12" fill="#dbeaf8"/><text class="t" x="125" y="242" text-anchor="middle">dashboard workspace</text><text class="s" x="125" y="260" text-anchor="middle">green</text>
+  <rect class="n" x="360" y="20" width="310" height="270" rx="18" fill="#d9f2e6"/><text class="k" x="380" y="46">MAIN CHECKOUT (YOUR FOLDER)</text>
+  <path d="M396 74 V246" stroke="#0a5a42" stroke-width="2.2" fill="none"/>
+  <circle cx="396" cy="80" r="7" fill="#fff" stroke="#0a5a42" stroke-width="2"/><text class="m" x="416" y="85">slice: home</text>
+  <circle cx="396" cy="130" r="7" fill="#fff" stroke="#0a5a42" stroke-width="2"/><text class="m" x="416" y="135">slice: pricing</text>
+  <circle cx="396" cy="180" r="7" fill="#fff" stroke="#0a5a42" stroke-width="2"/><text class="m" x="416" y="185">slice: dashboard</text>
+  <circle cx="396" cy="240" r="7" fill="#0a5a42" stroke="#0a5a42" stroke-width="2"/><text class="m" x="416" y="245">assemble the app</text>
+  <path class="ag" d="M230 65 H358" marker-end="url(#arrg)"/><path class="ag" d="M230 155 H358" marker-end="url(#arrg)"/><path class="ag" d="M230 245 H358" marker-end="url(#arrg)"/>
+  <rect class="n" x="750" y="70" width="190" height="150" rx="14" fill="#f9d7dc"/><text class="t" x="845" y="98" text-anchor="middle" style="fill:#c0354a">MERGE CONFLICT</text>
+  <text class="s" x="845" y="124" text-anchor="middle">exit code 4, first thing said</text><text class="s" x="845" y="146" text-anchor="middle">main checkout untouched</text><text class="s" x="845" y="168" text-anchor="middle">work kept on a branch</text><text class="s" x="845" y="190" text-anchor="middle">never forced, never reset</text>
+  <path class="ar d" d="M670 145 H748" marker-end="url(#arrr)"/><text class="s" x="682" y="136" style="fill:#c0354a">clash</text>
+</svg>
+<figcaption><b>Figure 6.</b> The merge path. Each slice lands as its own commit. If the user's own edits clash with a rebuilt slice, the build stops loudly and the user's files are left exactly as they were.</figcaption>
+</figure>
+
+<p>The conflict rule is the one we are most strict about. If a merge cannot be clean, the tool exits with code 4 and prints a banner naming the slice and every conflicting file. The skill instructs the agent to make that the <strong>first</strong> thing it tells the user, before any good news. It never force-merges, never resolves a conflict on its own, never deletes the branch holding the finished work, and never edits the user's checkout by hand. Shopify made a similar point about review: the scarce resource is no longer writing code, it is, in their phrase, "the decision-making around which code should exist, and then safely getting it into the product."<sup><a href="#r1">[1]</a></sup></p>
+
+<h2><span class="n">09 · PHONE-ONLY ACTIONS</span>When the web has no twin</h2>
+
+<p>The hardest honest limit in "convert this web app" is behavior that exists only on a phone. A web page cannot vibrate, read a fingerprint or open the share sheet. We split these into two groups and built the first.</p>
+
+<p><strong>Actions with a web twin</strong> (copy to clipboard, and later share, save a file, open a link) can be recorded. For copy, the recorder replaces <code>navigator.clipboard</code> and wraps <code>execCommand("copy")</code> with a fake that logs what would have been copied and reports success, so a button that copies a terminal command records exactly that text. The differ then checks <code>copy-text</code>. A screen puts text on the clipboard through <code>ctx.copy</code> and nothing else, and each target implements it with the platform's own clipboard (the Expo app uses <code>expo-clipboard</code>).</p>
+
+<p><strong>Phone-only actions</strong> (vibration, fingerprint, camera, push) have nothing to record. For these the spec would have to be declared by a person, and the check would be marked <em>not checked against the web</em>. Shopify names the same edge from their side: new features with no reference screen to compare against are, in their words, "our next challenge."<sup><a href="#r1">[1]</a></sup> We have not built this second group yet.</p>
+
+<h2><span class="n">10 · WHAT WENT WRONG</span>Things that did not work the first time</h2>
+
+<ul>
+  <li><strong>Named approval everywhere.</strong> It looked rigorous and produced rubber stamps. Approve-by-default with held-back exceptions is a better use of a person's attention.</li>
+  <li><strong>Connection drops counted as failures.</strong> Fixed as described above.</li>
+  <li><strong>A workspace that assumed a git checkout.</strong> Each build used a git worktree of the factory's own repo, which breaks the moment the tool is installed from a package. It now makes its own small repo from a copy of the code.</li>
+  <li><strong>Content drawn under the status bar.</strong> The first screenshots from an Android phone showed screens starting beneath the system bar. The app now reads the real inset.</li>
+  <li><strong>A stand-in agent proves plumbing, not skill.</strong> The stub agent that exercises the pipeline passes tests and fails every real slice, which is the correct outcome and a useful reminder.</li>
+</ul>
+
+<h2><span class="n">11 · STATUS</span>What is proven, and what is not</h2>
+
+<p>On the public <a href="https://github.com/nextjs/saas-starter">nextjs/saas-starter</a> app, Counterpart recorded the home, pricing and dashboard slices, and Claude Code built all three through the loop above, with the contract wave and screens wave accepted by the gates, then merged and assembled into an Expo app, which is the first target we took all the way to a phone. It also converts a copy-to-clipboard action end to end.</p>
+
+<ul>
+  <li><strong>Proven:</strong> recording and filtering, the TypeScript rig, the Kotlin and Swift rigs on a specimen screen, the three-tier differ, the gates, resume, merge and assembly on one real app.</li>
+  <li><strong>Not proven:</strong> a second and third real app, anything on Supabase, MongoDB or MySQL, Codex and Gemini as agents, phone-only actions, and any claim about cost or time at the scale of a large app.</li>
+</ul>
+
+<div class="callout"><b>The output is your choice.</b> Shopify moved from React Native back to Swift and Kotlin because agents made building twice cheap.<sup><a href="#r2">[2]</a></sup> Counterpart takes no side in that debate. The spec is the shared test, the screen protocol is language-neutral, and the framework that draws the result is for the person using it to pick. What holds in every direction is the same principle: the agent does the typing, and something that is not the agent decides whether it is right.</div>
+
+<h2><span class="n">12 · TRY IT</span>Run it on your own app</h2>
+
+<p>Counterpart is run by your AI coding tool through two skills, <code>counterpart-specs</code> and <code>counterpart-build</code>. The code is open source under the MIT license.</p>
+
+<pre><code>git clone https://github.com/Davidson-09/counterpart &amp;&amp; cd counterpart
+npm install
+npx playwright install chromium     <span class="c"># one-time browser for recording</span>
+npm link                            <span class="c"># puts the `counterpart` command on your path</span>
+counterpart doctor                  <span class="c"># says what is missing, and how to fix it</span>
+counterpart install-skills          <span class="c"># copies the two skills where Claude Code looks</span></code></pre>
+
+<p>Then open your tool in the web app's folder and ask it to <em>use the counterpart-specs skill to record specs for this app</em>. It asks where the mobile source code should go, with a subfolder of the current folder as the default, and it asks before it installs anything or touches a package.</p>
+
+<h2><span class="n">REFERENCES</span>References</h2>
+
+<p>Counterpart is independent work and is not affiliated with Shopify. These are the Shopify Engineering posts that the claims above are attributed to.</p>
+
+<ol class="refs">
+  <li id="r1"><b>[1]</b> <a href="https://shopify.engineering/shopify-app-rebuild">How we rebuilt the Shopify app in 12 weeks</a>. Shopify Engineering. Guardrails in the workflow, "a live reference beats a written spec," review as the new bottleneck, and the merge queue.</li>
+  <li id="r2"><b>[2]</b> <a href="https://shopify.engineering/back-to-native">Native is now the future of mobile at Shopify</a>. Shopify Engineering. Why cheaper implementation changed the cross-platform trade-off.</li>
+  <li id="r3"><b>[3]</b> <a href="https://shopify.engineering/reflex">Reflex: an architecture for building mobile apps with agents</a>. Shopify Engineering. Headless app logic, one JSON contract per screen, a CLI instead of an emulator, "share the test, not the code."</li>
+  <li id="r4"><b>[4]</b> <a href="https://shopify.engineering/rust">Making the internet faster: Shopify’s 90-day Storefront Renderer rewrite in Rust</a>. Shopify Engineering. Language-agnostic JSON specs, the strict known-failure mark, and the lesson that green specs can still hide a bad change.</li>
+  <li id="r5"><b>[5]</b> <a href="https://shopify.engineering/helix">Helix: The internal tool powering our Shopify app's native migration</a>. Shopify Engineering. Small checkpoints, strict gates, and an imperfect attempt that cannot move forward until it becomes a good result.</li>
+</ol>
+
+</div>
+</main>
+
+<footer>Counterpart · MIT licensed · <a href="https://github.com/Davidson-09/counterpart">github.com/Davidson-09/counterpart</a></footer>
+</body>
+</html>
