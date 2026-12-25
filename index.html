@@ -96,8 +96,9 @@
   .entry .go { align-self: start; font: 500 .85rem/1 var(--mono); white-space: nowrap; text-decoration: none;
     padding: .55rem .8rem; border: 1px solid var(--accent); border-radius: 999px; }
   .entry .go:hover { background: var(--accent); color: var(--paper); }
+  .entry .golinks { display: flex; gap: .5rem; align-self: start; flex-wrap: wrap; justify-content: flex-end; }
   .entry .go.none { border-color: var(--rule); color: var(--muted); }
-  @media (max-width: 520px) { .entry { grid-template-columns: minmax(0, 1fr); } .entry .go { justify-self: start; } }
+  @media (max-width: 520px) { .entry { grid-template-columns: minmax(0, 1fr); } .entry .go, .entry .golinks { justify-self: start; justify-content: flex-start; } }
   .tags { display: flex; flex-wrap: wrap; gap: .4rem; }
   .tags span { font: 400 .78rem/1 var(--mono); padding: .4rem .55rem; border-radius: 5px; background: var(--chip); color: var(--ink); }
   .stat { font: 500 .85rem/1.4 var(--mono); color: var(--accent); }
@@ -163,7 +164,7 @@
 
         <article class="entry" id="project-counterpart">
           <div><h3>Counterpart</h3><p class="kind">Software factory · web app to mobile app · in development</p></div>
-          <a class="go" href="https://github.com/Davidson-09/counterpart" target="_blank" rel="noopener">GitHub ↗</a>
+          <div class="golinks"><a class="go" href="/counterpart/">Read the article</a><a class="go" href="https://github.com/Davidson-09/counterpart" target="_blank" rel="noopener">GitHub ↗</a></div>
           <div class="body">
             <p>Turns a team's web app into a mobile app and checks that the two behave the same. The running web app is the spec:
               AI agents write the mobile screens, automated gates accept or reject them, and people review the result.</p>
