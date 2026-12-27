@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Davidson Akra, senior full-stack engineer. I build AI features for real products, plus the guardrails that make them safe to run.">
+<meta name="description" content="Davidson Akra, AI Engineer with a backend engineering background. Agentic systems that run reliably in production.">
 <meta property="og:title" content="Davidson Akra">
-<meta property="og:description" content="Senior full-stack engineer building AI features for real products.">
+<meta property="og:description" content="AI Engineer with a backend engineering background.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://davidson-09.github.io/">
 <title>Davidson Akra</title>
@@ -141,12 +141,12 @@
 <div class="wrap">
 
   <header class="hero">
-    <p class="role">Senior Full-Stack Engineer · AI products</p>
+    <p class="role">AI Engineer · Backend engineering background</p>
     <h1>Davidson<br>Akra</h1>
-    <p class="thesis">I build AI features for <mark>real products</mark>, plus the guardrails that make them safe to run.</p>
-    <p class="intro">Six years shipping web, mobile and backend systems across e-commerce, public health, HR software and social apps.
-      I work mostly in TypeScript, Node.js, React and Next.js, and I own features from the data model to the screen.
-      Claude Code is my everyday development tool.</p>
+    <p class="thesis">I design and ship <mark>agentic systems</mark> that act on live business data and run reliably in production.</p>
+    <p class="intro">5+ years of production engineering across fintech, healthtech and enterprise SaaS.
+      My backend work spans Go and NestJS, microservices, idempotent systems, Redis and edge caching, load-tested APIs and large-scale AI translation.
+      I work AI-natively with agentic harnesses, custom skills and spec-driven development, with tests and code review as guardrails.</p>
     <div class="links">
       <a href="https://github.com/Davidson-09" target="_blank" rel="noopener">GitHub ↗</a>
       <a href="https://www.linkedin.com/in/davidson-akra-10880a1b3/" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -201,8 +201,8 @@
         </article>
 
         <article class="entry" id="project-recommendations">
-          <div><h3>McGrocer product recommendations</h3><p class="kind">AI feature · production e-commerce</p></div>
-          <a class="go" href="https://mcgrocer.com" target="_blank" rel="noopener">mcgrocer.com ↗</a>
+          <div><h3>E-commerce product recommendations</h3><p class="kind">AI feature · production e-commerce</p></div>
+          <span class="go none">Private code</span>
           <div class="body">
             <p>Related-product picks where the model can only choose from real products.</p>
             <div class="pipe" role="img" aria-label="Recommendation flow: product page, candidate shortlist, AI model, allow-list guard, cache, shown to the shopper">
@@ -221,7 +221,7 @@
         </article>
 
         <article class="entry" id="project-translation">
-          <div><h3>McGrocer AI translation pipeline</h3><p class="kind">AI feature · production e-commerce</p></div>
+          <div><h3>E-commerce AI translation pipeline</h3><p class="kind">AI feature · production e-commerce</p></div>
           <span class="go none">Private code</span>
           <div class="body">
             <p>Product copy in French, German, Norwegian and Arabic (RTL), on a queue with retries and alerts.</p>
@@ -230,7 +230,7 @@
         </article>
 
         <article class="entry" id="project-guardrails">
-          <div><h3>AI guardrails and controls</h3><p class="kind">Safety layer around every AI call · McGrocer</p></div>
+          <div><h3>AI guardrails and controls</h3><p class="kind">Safety layer around every AI call · e-commerce platform</p></div>
           <span class="go none">Private code</span>
           <div class="body">
             <p>Built after a translation job ran across the whole catalogue with no off switch. Now every AI call can be stopped instantly.</p>
@@ -267,73 +267,84 @@
     <div class="work">
 
       <article class="entry">
-        <div><h3>Georgetown Global Health Nigeria</h3><p class="kind">Senior Software Engineer · April 2025 – present · web &amp; mobile</p></div>
+        <div><h3>Georgetown Global Health (GGHN)</h3><p class="kind">Senior Software Engineer · April 2025 – present</p></div>
         <span class="go none">Not public</span>
         <div class="body">
-          <p>Public health systems for Nigerian programmes, including <strong>ANRIN</strong> (Accelerating Nutrition Results in Nigeria, World Bank–funded)
-            and <strong>NPHCDA EPM</strong> for the National Primary Health Care Development Agency.
-            I took ownership of the World Bank–funded platform, audited its architecture, and led new features for beneficiary enrollment and medical record tracking.</p>
+          <p>I lead application development for a World Bank–funded healthcare project, auditing its architecture and adding features for beneficiary enrollment and medical record tracking.</p>
           <ul class="facts">
-            <li><strong>EPM mobile app, end to end</strong><p>Delivered the NPHCDA EPM app (Expo, React Native, TypeScript): payment requests, travel and retirements, leave, welfare claims, tasks and general services. Built with Claude Code, OpenSpec spec-driven workflows and Figma exports.</p></li>
-            <li><strong>EPM web platform</strong><p>Built major modules with Claude Code: OpenLMIS stock and facility dashboards with Redis-backed sync reliability and live updates, HR disciplinary and Opinion Box workflows, document uploads, and React Query caching.</p></li>
-            <li><strong>OpenLMIS to ERP sync service</strong><p>Middleware linking NPHCDA's OpenLMIS supply chain platform to an ERP through OAuth2 machine-to-machine authentication, REST API mapping, cron scheduling and webhooks, so health commodity data flows in real time across facility levels.</p></li>
-            <li><strong>Tested</strong><p>Wrote unit and instrumentation test suites for critical business logic and UI components on a mission-critical public health platform.</p></li>
+            <li><strong>Integration layer</strong><p>Connects a national primary healthcare agency's ERP to the national health supply chain system, securely syncing data with OAuth2, webhooks and scheduled reconciliation.</p></li>
+            <li><strong>Platform backend and data</strong><p>Redis-backed sync reliability and live updates for medical stock and facility dashboards, HR disciplinary and Opinion Box workflows, and document uploads.</p></li>
+            <li><strong>Mobile app via a software factory</strong><p>Built a software factory and used it to deliver the agency's mobile app end to end in under a month: payments, travel, leave, welfare claims and general services.</p></li>
+            <li><strong>Tested</strong><p>Unit and instrumentation test suites for critical business logic and UI components.</p></li>
           </ul>
-          <div class="tags"><span>React Native</span><span>Expo</span><span>TypeScript</span><span>React</span><span>Node.js</span><span>PostgreSQL</span><span>Redis</span><span>OAuth2</span><span>Webhooks</span><span>Kotlin</span><span>Jetpack Compose</span></div>
+          <div class="tags"><span>TypeScript</span><span>Node.js</span><span>PostgreSQL</span><span>Redis</span><span>OAuth2</span><span>Webhooks</span><span>React Native</span><span>Kotlin</span></div>
         </div>
       </article>
 
       <article class="entry">
-        <div><h3>McGrocer</h3><p class="kind">Grocery e-commerce platform · web</p></div>
-        <a class="go" href="https://mcgrocer.com" target="_blank" rel="noopener">Visit ↗</a>
-        <div class="body">
-          <p>I build across the whole platform and lead its AI features (see Projects). Beyond AI, the work includes:</p>
-          <ul class="facts">
-            <li><strong>One-tap checkout</strong><p>Apple Pay and Google Pay through Stripe, plus a direct PayPal integration. Payment is only captured after the ERP confirms the order.</p></li>
-            <li><strong>Catalogue at scale</strong><p>An admin import that loads a full product taxonomy, with preview, apply and safe cutover.</p></li>
-            <li><strong>Privacy-first analytics</strong><p>First-party shopper analytics behind a GDPR consent gate, with export, erasure and an admin dashboard.</p></li>
-            <li><strong>Platform health</strong><p>Fixed slow admin queries that timed out, split Redis by workload, and added locks so background jobs never double-run.</p></li>
-          </ul>
-        </div>
-      </article>
-
-      <article class="entry">
-        <div><h3>StrongBridge MIS</h3><p class="kind">Multi-tenant B2B SaaS · HR, finance, CRM, clinic and inventory</p></div>
+        <div><h3>StrongBridge Ltd.</h3><p class="kind">Senior Fullstack Engineer · March 2024 – present (part-time since April 2025)</p></div>
         <a class="go" href="https://mis.strongbridgeitsolutions.com/" target="_blank" rel="noopener">Visit ↗</a>
         <div class="body">
-          <p>I architected and led the build of the whole platform, used by organisations with 150+ staff each, and wrote most of its code.</p>
           <ul class="facts">
-            <li><strong>One product, many modules</strong><p>HR (leave, attendance, OKRs, appraisals, onboarding, exit), payroll and accounting, CRM, a clinic suite and inventory, switched on per company.</p></li>
-            <li><strong>Isolated by design</strong><p>Each company's data is separated by row-level security, with roles enforced in the database.</p></li>
-            <li><strong>One backend, three apps</strong><p>A shared set of Edge Functions serves the web app and two mobile apps, so business rules live in one place.</p></li>
-            <li><strong>Shipped with discipline</strong><p>Spec-driven delivery, extensive automated tests, and CI that deploys to staging with a manual promotion to production.</p></li>
+            <li><strong>AI-native transformation</strong><p>Leading it: reusable agent skills and software factories that help a small engineering team ship high-quality pull requests at pace.</p></li>
+            <li><strong>AI HR assistant</strong><p>Role-aware tool calling for leave, attendance, pay, OKRs, announcements and recognition, plus guided how-to answers.</p></li>
+            <li><strong>Safe by design</strong><p>The agent acts only with the signed-in user's permissions and saves nothing without approval, with per-tenant access control, rate limits and cost caps.</p></li>
+            <li><strong>HR/OKR SaaS platform</strong><p>Architected and led a multi-tenant platform: NestJS and PostgreSQL, Docker and CI/CD, with a Next.js frontend. It made OKR creation and reporting much faster.</p></li>
           </ul>
-          <p class="stat">OKR creation and reporting time cut by 50%</p>
-          <div class="tags"><span>Next.js</span><span>TypeScript</span><span>NestJS</span><span>PostgreSQL</span><span>Edge Functions</span><span>Docker</span><span>GitHub Actions</span></div>
+          <div class="tags"><span>NestJS</span><span>PostgreSQL</span><span>Tool calling</span><span>Docker</span><span>CI/CD</span><span>Next.js</span></div>
         </div>
       </article>
 
       <article class="entry">
-        <div><h3>Luupli</h3><p class="kind">Social app · iOS &amp; Android</p></div>
+        <div><h3>E-commerce platform (NDA)</h3><p class="kind">Senior Fullstack Engineer (part-time) · July 2026 – November 2026</p></div>
+        <span class="go none">Under NDA</span>
+        <div class="body">
+          <ul class="facts">
+            <li><strong>Migration</strong><p>Led the end-to-end move from Shopify to a self-hosted, high-traffic platform.</p></li>
+            <li><strong>Agentic commerce</strong><p>Built an agentic platform on Medusa with a Next.js storefront and ERPNext as the source of truth for catalogue and inventory.</p></li>
+            <li><strong>Consistent data</strong><p>Three-layer sync: webhooks, heartbeat checks and full reconciliation.</p></li>
+            <li><strong>Resilient jobs</strong><p>Asynchronous processing with BullMQ, exponential backoff and dead-letter queues.</p></li>
+          </ul>
+          <div class="tags"><span>Medusa</span><span>ERPNext</span><span>BullMQ</span><span>Redis</span><span>Next.js</span></div>
+        </div>
+      </article>
+
+      <article class="entry">
+        <div><h3>Luupli Inc.</h3><p class="kind">Senior Software Developer · June 2023 – March 2024</p></div>
         <a class="go" href="https://apps.apple.com/ng/app/luupli/id6463861554" target="_blank" rel="noopener">App Store ↗</a>
         <div class="body">
-          <p>A social platform for creators, with live streaming, community lounges, weekly challenges and creator payouts.
-            I worked on the app, the feed and real-time notifications, set up crash and performance monitoring, and led releases to both stores.</p>
-          <p class="stat">4.4 ★ from 107 App Store ratings</p>
-          <div class="tags"><span>React Native</span><span>React</span><span>Redux Toolkit</span><span>Firebase</span></div>
+          <p>Built the Go backend of a social media platform for creators, added monitoring and observability, led architecture design and releases to both app stores, and contributed to real-time notifications and the feed.</p>
+          <div class="tags"><span>Go</span><span>Observability</span><span>Real-time</span></div>
         </div>
       </article>
 
       <article class="entry">
-        <div><h3>Zellow</h3><p class="kind">Pan-African data &amp; rewards app · iOS &amp; Android</p></div>
-        <a class="go" href="https://apps.apple.com/ng/app/zellow/id6753960015" target="_blank" rel="noopener">App Store ↗</a>
+        <div><h3>Exasync Ltd.</h3><p class="kind">Full Stack Engineer · May 2022 – June 2023</p></div>
+        <span class="go none">Private code</span>
         <div class="body">
-          <p>People across Africa answer surveys anonymously and earn rewards. Organisations get anonymised insight for business and research decisions.
-            I built the mobile app, including secure reward transactions through the backend, and the CI/CD pipeline for releases.</p>
-          <div class="tags"><span>React Native</span><span>TypeScript</span><span>GitHub Actions</span></div>
+          <p>Built a cross-platform crypto payments product end to end with NestJS, including its RESTful APIs, JWT authentication and encrypted communication, and made the vendor dashboard faster.</p>
+          <div class="tags"><span>NestJS</span><span>REST</span><span>JWT</span></div>
         </div>
       </article>
 
+      <article class="entry">
+        <div><h3>Zellow</h3><p class="kind">Software Engineer · September 2020 – May 2022</p></div>
+        <a class="go" href="https://apps.apple.com/ng/app/zellow/id6753960015" target="_blank" rel="noopener">App Store ↗</a>
+        <div class="body">
+          <p>Built a performant full-stack survey management application, including secure token rewards and transactions.</p>
+          <div class="tags"><span>Go</span><span>Next.js</span><span>React Native</span></div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="education">
+    <p class="label">Education</p>
+    <div class="work">
+      <article class="entry">
+        <div><h3>B.Eng. Electrical/Electronic Engineering</h3><p class="kind">Edo State University Uzairue · September 2023</p></div>
+      </article>
     </div>
   </section>
 
@@ -356,10 +367,10 @@
   <section id="process">
     <p class="label">How I work</p>
     <div class="stack">
-      <h2>Claude Code, every day, with a process around it</h2>
+      <h2>AI-native, with a process around it</h2>
       <ol class="process">
         <li><div><strong>Write the spec</strong><p>Each feature starts as a short proposal, design and task list.</p></div></li>
-        <li><div><strong>Tests first</strong><p>Claude Code writes failing tests, then the implementation that passes them.</p></div></li>
+        <li><div><strong>Tests first</strong><p>The agent writes failing tests, then the implementation that passes them.</p></div></li>
         <li><div><strong>Parallel, isolated sessions</strong><p>Separate git worktrees, so several features move at once without colliding.</p></div></li>
         <li><div><strong>AI review loop</strong><p>A review bot checks every pull request, and I work through its findings until it comes back clean.</p></div></li>
         <li><div><strong>Try it for real</strong><p>After each deploy, I drive the actual flows on staging with browser automation and write up anything that breaks.</p></div></li>
@@ -370,12 +381,13 @@
   <section id="skills">
     <p class="label">Toolkit</p>
     <div class="skills">
-      <div><span class="label">AI</span><p>Claude Code, Claude API, Gemini, OpenAI, multi-provider model layers, output guards, token and cost tracking</p></div>
-      <div><span class="label">Backend</span><p>Node.js, TypeScript, NestJS, Express, Medusa, REST, GraphQL, job queues, webhooks, OAuth2</p></div>
-      <div><span class="label">Frontend</span><p>React, Next.js, Redux Toolkit, internationalisation including right-to-left</p></div>
-      <div><span class="label">Mobile</span><p>React Native, Expo, Kotlin, Jetpack Compose</p></div>
-      <div><span class="label">Data</span><p>PostgreSQL, Redis, MongoDB</p></div>
-      <div><span class="label">Infra</span><p>Docker, GitHub Actions, Google Cloud, AWS</p></div>
+      <div><span class="label">AI &amp; agents</span><p>Python, TensorFlow, LangChain, LangGraph, AI SDK, tool calling, agent orchestration, prompt and context engineering</p></div>
+      <div><span class="label">AI-native</span><p>Spec-driven development, AI-assisted coding, testing and code review</p></div>
+      <div><span class="label">Backend</span><p>Go, NestJS, Node.js, TypeScript, REST, GraphQL, WebSockets, microservices</p></div>
+      <div><span class="label">Performance</span><p>Idempotent design, high-traffic APIs, load testing, Redis and edge caching</p></div>
+      <div><span class="label">Data</span><p>PostgreSQL, MongoDB, SQLite</p></div>
+      <div><span class="label">Infra</span><p>Docker, GitHub Actions, AWS (Lambda, EC2), Grafana</p></div>
+      <div><span class="label">Frontend &amp; mobile</span><p>React, Next.js, React Native, Kotlin</p></div>
     </div>
   </section>
 
